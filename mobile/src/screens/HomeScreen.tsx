@@ -2,11 +2,13 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Button } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
 import { startDetectionEngine, stopDetectionEngine } from '../services/detectionEngine';
 import { startBackgroundLocation, stopBackgroundLocation } from '../services/locationService';
 import CountdownAlert from '../components/CountdownAlert';
 
 export default function HomeScreen() {
+  const navigation = useNavigation<any>();
 
   useEffect(() => {
     startBackgroundLocation();
@@ -30,6 +32,14 @@ export default function HomeScreen() {
         <Text className="text-gray-500 mb-8 text-center px-12">
           Background location and crash sensors are monitoring your trip safely.
         </Text>
+
+        <Button 
+          mode="outlined" 
+          className="mt-8" 
+          onPress={() => navigation.navigate('Contacts')}
+        >
+          Manage Emergency Contacts
+        </Button>
       </View>
     </View>
   );

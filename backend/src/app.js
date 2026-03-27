@@ -29,7 +29,12 @@ app.get('/api/v1/health', (req, res) => {
 
 // Import Routes
 const userRoutes = require('./routes/userRoutes');
+const contactRoutes = require('./routes/contactRoutes');
+const dispatchRoutes = require('./routes/dispatchRoutes');
+
 app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/contacts', contactRoutes);
+app.use('/api/v1/dispatch', dispatchRoutes);
 
 // Centralized Error Handler
 app.use(errorHandler);

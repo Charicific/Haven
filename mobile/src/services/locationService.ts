@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { useDetectionStore } from '../store/useDetectionStore';
 
 let locationSubscription: any = null;
 
@@ -22,8 +23,11 @@ export const startBackgroundLocation = async () => {
         distanceInterval: 10,
       },
       (location) => {
-        // Location successfully polled in foreground!
-        // console.log("Foreground Location Polled:", location.coords);
+        useDetectionStore.getState().setLocation(
+          location.coords.latitude,
+          location.coords.longitude,
+          location.coords.accuracy || 0
+        );
       }
     );
     console.log('Foreground location tracking started!');

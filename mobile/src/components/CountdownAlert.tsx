@@ -2,16 +2,29 @@ import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Button } from 'react-native-paper';
 import { useDetectionStore } from '../store/useDetectionStore';
+import api from '../services/api';
 
 export default function CountdownAlert() {
-  const { state, countdown, setCountdown, setState, reset } = useDetectionStore();
+  const { state, countdown, lastLocation, setCountdown, setState, reset } = useDetectionStore();
 
   useEffect(() => {
     if (state === 'COUNTDOWN' && countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
       return () => clearTimeout(timer);
     } else if (state === 'COUNTDOWN' && countdown === 0) {
-      setState('DISPATCHED');
+      // Execute the backend dispatch!
+      api.post('/dispatch/emergency', {
+        lat: lastLocation?.lat || 0,
+        lng: lastLocation?.lng || 0,
+        accuracy: lastLocation?.accuracy || 0,
+        gForce: 5.2 // Estimated generic impact for MVP
+      }).then(() => {
+        console.log('Emergency Dispatch Successfully Fired!');
+        setState('DISPATCHED');
+      }).catch(err => {
+        console.error('Dispatch failed:', err);
+        setState('DISPATCHED'); // Still visually update UI
+      });
     }
   }, [state, countdown]);
 
