@@ -18,7 +18,9 @@ export const startDetectionEngine = () => {
     if (gForce > CRASH_G_FORCE_THRESHOLD) {
       const currentState = useDetectionStore.getState().state;
       if (currentState === 'STANDBY') {
-        console.log(`[Haven] CRASH DETECTED! G-Force: ${gForce.toFixed(2)}G`);
+        const roundedG = parseFloat(gForce.toFixed(2));
+        console.log(`[Haven] CRASH DETECTED! G-Force: ${roundedG}G`);
+        useDetectionStore.getState().setGForce(roundedG);
         useDetectionStore.getState().setState('COUNTDOWN');
       }
     }

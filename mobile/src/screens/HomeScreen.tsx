@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { startDetectionEngine, stopDetectionEngine } from '../services/detectionEngine';
 import { startBackgroundLocation, stopBackgroundLocation } from '../services/locationService';
 import CountdownAlert from '../components/CountdownAlert';
+import DashcamView from '../components/DashcamView';
 
 export default function HomeScreen() {
   const navigation = useNavigation<any>();
@@ -22,8 +23,9 @@ export default function HomeScreen() {
   return (
     <View className="flex-1 bg-gray-50">
       <CountdownAlert />
-      <View className="flex-1 items-center justify-center">
-        <View className="w-32 h-32 rounded-full bg-green-100 items-center justify-center mb-8">
+      <View className="flex-1 items-center justify-center p-4">
+        <DashcamView />
+        <View className="w-32 h-32 rounded-full bg-green-100 items-center justify-center mb-8 mt-4">
           <Text className="text-green-700 font-bold text-lg">PROTECTED</Text>
         </View>
         <Text className="text-2xl font-bold text-gray-900 mb-4">

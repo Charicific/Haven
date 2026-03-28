@@ -27,11 +27,27 @@
         "ACCESS_FINE_LOCATION",
         "ACCESS_BACKGROUND_LOCATION",
         "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_LOCATION"
+        "FOREGROUND_SERVICE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO"
       ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Haven to access your camera to record dashcam evidence."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow Haven to access your microphone to record audio evidence."
+        }
+      ]
+    ]
   }
 }

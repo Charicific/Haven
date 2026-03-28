@@ -31,10 +31,12 @@ app.get('/api/v1/health', (req, res) => {
 const userRoutes = require('./routes/userRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const dispatchRoutes = require('./routes/dispatchRoutes');
+const mediaRoutes = require('./routes/mediaRoutes');
 
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/contacts', contactRoutes);
 app.use('/api/v1/dispatch', dispatchRoutes);
+app.use('/api/v1/media', mediaRoutes);
 
 // Centralized Error Handler
 app.use(errorHandler);

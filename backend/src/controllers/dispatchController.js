@@ -4,7 +4,7 @@ const emailjs = require('@emailjs/nodejs');
 const dispatchEmergency = async (req, res, next) => {
   try {
     const { uid } = req.user;
-    const { lat, lng, gForce, accuracy } = req.body;
+    const { lat, lng, gForce, accuracy, video_url, audio_url } = req.body;
 
     // 1. Get user details
     const { data: user } = await supabase
@@ -61,8 +61,8 @@ const dispatchEmergency = async (req, res, next) => {
             impact_severity: `${gForce}G`,
             timestamp: new Date().toLocaleString(),
             triage_summary: 'Automated AI Groq analysis is pending. Please assume critical trauma and dispatch immediately based on G-Force spike.',
-            video_url: 'https://haven-dashboard-demo.com/pending', // Placeholder until Phase 5
-            audio_url: 'https://haven-dashboard-demo.com/pending', // Placeholder until Phase 5
+            video_url: video_url || 'https://haven-dashboard-demo.com/pending', 
+            audio_url: audio_url || 'https://haven-dashboard-demo.com/pending',
             
             // Legacy fallbacks just in case
             message: messageBody,
@@ -77,7 +77,7 @@ const dispatchEmergency = async (req, res, next) => {
     }
 
     // 5. Log the incident in the database
-    const { error: incidentError } = await supabase
+    const { data: newIncident, error: incidentError } = await supabase
       .from('incidents')
       .insert([{
         user_id: user.id,
@@ -86,9 +86,23 @@ const dispatchEmergency = async (req, res, next) => {
         accuracy,
         accelerometer_peak: gForce,
         status: 'dispatched'
-      }]);
+      }]).select('*').single();
 
-    if (incidentError) console.error('[Dispatch] Failed to log incident:', incidentError);
+    if (incidentError) {
+       console.error('[Dispatch] Failed to log incident:', incidentError);
+    } else if (newIncident && (video_url || audio_url)) {
+       // Insert into incident_media
+       const { error: mediaError } = await supabase
+         .from('incident_media')
+         .insert([{
+           incident_id: newIncident.id,
+           video_url: req.body.raw_video_url || video_url, // Full size stored if available
+           audio_url: req.body.raw_audio_url || audio_url,
+           tiny_video_url: video_url,
+           tiny_audio_url: audio_url
+         }]);
+       if (mediaError) console.error('[Dispatch] Failed to log incident media:', mediaError);
+    }
 
     res.status(200).json({ 
       success: true, 
