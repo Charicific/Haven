@@ -28,6 +28,9 @@ lerna-debug.log*
 *.pem
 *.key
 havenai-app-*-adminsdk-*.json
+supabse haven-post123.txt
+*haven-post*.txt
+
 # Keep .env.example tracked!
 !.env.example
 

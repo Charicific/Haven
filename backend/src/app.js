@@ -32,11 +32,13 @@ const userRoutes = require('./routes/userRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const dispatchRoutes = require('./routes/dispatchRoutes');
 const mediaRoutes = require('./routes/mediaRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/contacts', contactRoutes);
 app.use('/api/v1/dispatch', dispatchRoutes);
 app.use('/api/v1/media', mediaRoutes);
+app.use('/api/v1', dashboardRoutes);
 
 // Centralized Error Handler
 app.use(errorHandler);

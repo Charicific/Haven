@@ -1,5 +1,5 @@
 const cloudinary = require('../config/cloudinary');
-const tinyurl = require('tinyurl');
+const axios = require('axios');
 const fs = require('fs');
 
 const uploadAndStitchMedia = async (req, res, next) => {
@@ -81,12 +81,25 @@ const uploadAndStitchMedia = async (req, res, next) => {
     let shortAudioUrl = extractedAudioUrl;
     
     try {
-      console.log(`[Media] Shrinking URLs via TinyURL API...`);
-      shortVideoUrl = await tinyurl.shorten(stitchedVideoUrl);
-      shortAudioUrl = await tinyurl.shorten(extractedAudioUrl);
-      console.log(`[Media] TinyURL Completed: ${shortVideoUrl}`);
+      console.log(`[Media] Shrinking URLs via Authenticated TinyURL API...`);
+      
+      const config = {
+        headers: {
+          'Authorization': `Bearer ${process.env.TINYURL_API_KEY}`,
+          'Content-Type': 'application/json'
+        }
+      };
+
+      const vRes = await axios.post('https://api.tinyurl.com/create', { url: stitchedVideoUrl, domain: "tinyurl.com" }, config);
+      shortVideoUrl = vRes.data.data.tiny_url;
+
+      const aRes = await axios.post('https://api.tinyurl.com/create', { url: extractedAudioUrl, domain: "tinyurl.com" }, config);
+      shortAudioUrl = aRes.data.data.tiny_url;
+
+      console.log(`[Media] Authenticated TinyURL Completed: ${shortVideoUrl}`);
     } catch(err) {
-      console.log(`[Media] TinyURL skipped or failed, using raw Cloudinary links...`);
+      console.error(`[Media] Authenticated TinyURL failed!`, err?.response?.data || err.message);
+      console.log(`[Media] Using raw Cloudinary links as fallback...`);
     }
 
     res.status(200).json({
